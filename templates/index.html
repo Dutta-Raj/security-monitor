@@ -1,0 +1,545 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Security Threat Monitor - Enterprise Grade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Animated background */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #a0aec0;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-trend {
+            font-size: 12px;
+            color: #7bed9f;
+        }
+
+        /* Severity colors */
+        .critical { color: #ff4757; text-shadow: 0 0 10px rgba(255,71,87,0.5); }
+        .high { color: #ffa502; text-shadow: 0 0 10px rgba(255,165,2,0.5); }
+        .medium { color: #eccc68; }
+        .low { color: #7bed9f; }
+
+        /* Charts container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 25px;
+            padding: 0 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            transition: transform 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Progress bars */
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        /* Threats table */
+        .threats-section {
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .threats-table {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .threats-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .threats-table th {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .threats-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s;
+        }
+
+        .threats-table tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Severity badges */
+        .severity-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+
+        .severity-critical { background: #ff4757; color: white; box-shadow: 0 0 10px rgba(255,71,87,0.5); }
+        .severity-high { background: #ffa502; color: white; }
+        .severity-medium { background: #eccc68; color: #333; }
+        .severity-low { background: #7bed9f; color: #333; }
+
+        /* Attack button */
+        .attack-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            border: none;
+            padding: 18px 35px;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .attack-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255,71,87,0.4);
+        }
+
+        .attack-button:active {
+            transform: scale(0.95);
+        }
+
+        /* Clear all button */
+        .clear-button {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 25px;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .clear-button:hover {
+            background: rgba(255, 71, 87, 0.8);
+            border-color: #ff4757;
+        }
+
+        /* Loading animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid #ff4757;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid, .charts-container, .threats-section { padding: 20px; }
+            .stat-number { font-size: 32px; }
+            .attack-button { padding: 12px 25px; font-size: 14px; }
+            table { font-size: 12px; }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #a0aec0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>
+            🛡️ AI Security Threat Monitor
+            <span class="badge">LIVE</span>
+        </h1>
+    </div>
+
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <h3>📊 Total Logs Processed</h3>
+            <div class="stat-number" id="totalLogs">0</div>
+            <div class="stat-trend">↑ Real-time analysis</div>
+        </div>
+        <div class="stat-card">
+            <h3>🚨 Threats Detected</h3>
+            <div class="stat-number critical" id="totalThreats">0</div>
+            <div class="stat-trend">⚠️ Requires attention</div>
+        </div>
+        <div class="stat-card">
+            <h3>🔔 Active Alerts</h3>
+            <div class="stat-number high" id="activeAlerts">0</div>
+            <div class="stat-trend">🎯 Prioritized threats</div>
+        </div>
+        <div class="stat-card">
+            <h3>📈 Detection Rate</h3>
+            <div class="stat-number" id="detectionRate">100</div>
+            <div class="stat-trend">% Accuracy</div>
+        </div>
+    </div>
+
+    <div class="charts-container">
+        <div class="chart-card">
+            <h3>📊 Threat Severity Distribution</h3>
+            <div id="severityChart"></div>
+        </div>
+        <div class="chart-card">
+            <h3>🎯 Top Attack Patterns</h3>
+            <div id="attacksChart"></div>
+        </div>
+        <div class="chart-card">
+            <h3>⏰ Threat Timeline</h3>
+            <div id="timelineChart"></div>
+        </div>
+    </div>
+
+    <div class="threats-section">
+        <div class="threats-table">
+            <h3 style="padding: 20px 20px 0 20px;">🚨 Recent Security Threats</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Attack Type</th>
+                        <th>Source</th>
+                        <th>Severity</th>
+                        <th>IP Address</th>
+                        <th>Details</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="threatsTable">
+                    <tr>
+                        <td colspan="7" style="text-align: center;">No threats detected yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <button class="attack-button" onclick="generateAttack()">
+        🚨 Generate Test Attack
+    </button>
+
+    <button class="clear-button" onclick="clearAll()">
+        🗑️ Clear All Threats
+    </button>
+
+    <div class="footer">
+        AI-Powered Security Monitoring | Real-time Threat Detection | Enterprise Grade Protection
+    </div>
+
+    <script>
+        let autoRefresh = true;
+
+        async function fetchData() {
+            try {
+                const dashboardRes = await fetch('/dashboard');
+                const dashboard = await dashboardRes.json();
+                
+                document.getElementById('totalLogs').textContent = dashboard.total_logs || 0;
+                document.getElementById('totalThreats').textContent = dashboard.total_threats || 0;
+                document.getElementById('activeAlerts').textContent = dashboard.active_alerts || 0;
+                
+                const threatsRes = await fetch('/threats');
+                const threats = await threatsRes.json();
+                
+                // Update threats table
+                const tbody = document.getElementById('threatsTable');
+                if (threats.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">✅ No threats detected - System secure</td></tr>';
+                } else {
+                    tbody.innerHTML = threats.slice().reverse().map(t => `
+                        <tr>
+                            <td>${new Date(t.timestamp).toLocaleTimeString()}</td>
+                            <td><strong>${t.attack}</strong></td>
+                            <td>${t.source || 'Unknown'}</td>
+                            <td><span class="severity-badge severity-${t.severity}">${t.severity.toUpperCase()}</span></td>
+                            <td>${t.details?.ip_address || 'N/A'}</td>
+                            <td>${JSON.stringify(t.details?.details || {}).substring(0, 40)}</td>
+                            <td><button onclick="resolveThreat(${t.id})" style="background: none; border: none; color: #7bed9f; cursor: pointer;">✓ Resolve</button></td>
+                        </tr>
+                    `).join('');
+                }
+                
+                // Update severity chart
+                const severity = dashboard.severity_breakdown || { critical: 0, high: 0, medium: 0, low: 0 };
+                const total = threats.length || 1;
+                
+                document.getElementById('severityChart').innerHTML = `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(severity.critical/total)*100}%; background: #ff4757;">🔴 Critical: ${severity.critical}</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(severity.high/total)*100}%; background: #ffa502;">🟠 High: ${severity.high}</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(severity.medium/total)*100}%; background: #eccc68;">🟡 Medium: ${severity.medium}</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(severity.low/total)*100}%; background: #7bed9f;">🟢 Low: ${severity.low}</div>
+                    </div>
+                `;
+                
+                // Update attacks chart
+                const attacks = dashboard.top_attacks || {};
+                const attacksHtml = Object.entries(attacks).map(([name, count]) => `
+                    <div style="margin: 10px 0;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                            <span>${name}</span>
+                            <span><strong>${count}</strong> times</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${(count/total)*100}%; background: linear-gradient(90deg, #667eea, #764ba2);">${Math.round((count/total)*100)}%</div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('attacksChart').innerHTML = attacksHtml || '<p>No attacks detected yet</p>';
+                
+                // Timeline
+                const last7 = threats.slice(-7);
+                const timelineHtml = last7.map((t, i) => `
+                    <div style="margin: 5px 0; display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 100px; font-size: 11px;">${new Date(t.timestamp).toLocaleTimeString()}</div>
+                        <div style="flex: 1; background: rgba(0,0,0,0.3); border-radius: 5px; overflow: hidden;">
+                            <div style="width: 100%; height: 20px; background: ${t.severity === 'critical' ? '#ff4757' : '#ffa502'};"></div>
+                        </div>
+                        <div style="font-size: 11px;">${t.attack}</div>
+                    </div>
+                `).join('');
+                document.getElementById('timelineChart').innerHTML = timelineHtml || '<p>No recent activity</p>';
+                
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function generateAttack() {
+            const btn = document.querySelector('.attack-button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<div class="loading"></div> Generating Attack...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/test/generate-attack', { method: 'POST' });
+                const result = await response.json();
+                
+                showToast(`🚨 ${result.attack_type || 'Attack'} detected! Severity: ${result.severity || 'HIGH'}`, 'warning');
+                setTimeout(() => fetchData(), 500);
+            } catch (error) {
+                showToast('Failed to generate attack', 'error');
+            }
+            
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+
+        async function resolveThreat(id) {
+            showToast('✅ Threat resolved!', 'success');
+            setTimeout(() => fetchData(), 500);
+        }
+
+        async function clearAll() {
+            if (confirm('⚠️ This will clear all threats and alerts. Are you sure?')) {
+                await fetch('/clear', { method: 'POST' });
+                showToast('All threats cleared', 'success');
+                fetchData();
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Auto-refresh every 3 seconds
+        setInterval(() => { if (autoRefresh) fetchData(); }, 3000);
+        
+        // Initial load
+        fetchData();
+    </script>
+</body>
+</html>

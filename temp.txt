@@ -1,0 +1,7 @@
+﻿@app.post("/clear")
+async def clear_all():
+    """Clear all threats, logs, and alerts"""
+    logs.clear()
+    threats.clear()
+    alerts.clear()
+    return {"status": "cleared", "message": "All threats removed"}
